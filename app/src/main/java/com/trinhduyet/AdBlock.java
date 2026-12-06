@@ -43,6 +43,14 @@ final class AdBlock {
             "adblade.com", "adtelligent.com", "admixer.net", "adition.com",
             "ads.yahoo.com", "adtech.com", "bat.bing.com", "ads-twitter.com",
             "applovin.com", "adcolony.com", "unityads.unity3d.com",
+            "mopub.com", "inmobi.com", "vungle.com", "chartboost.com", "ironsrc.com",
+            "tapjoy.com", "smaato.net", "zedo.com", "adzerk.net", "ad.atdmt.com",
+            "ad-delivery.net", "adsco.re", "a-ads.com", "acscdn.com", "bidgear.com",
+            "tapad.com", "adnetworkperformance.com", "adskeeper.co.uk", "trafficstars.com",
+            "clickaine.com", "pushnami.com", "mondiad.com", "richpush.co", "evadav.com",
+            "dolohen.com", "profitablegatecpm.com", "highperformanceformat.com",
+            "effectivegatecpm.com", "displayvertising.com", "go.oclasrv.com",
+            "oclasrv.com", "ad.admitad.com", "adx.adsmeta.com", "ads.pubmatic.com",
             // Mạng popup / popunder / push hay gặp ở web phim
             "popads.net", "popcash.net", "propellerads.com", "propellerclick.com",
             "onclickads.net", "onclkds.com", "adsterra.com", "exoclick.com",
@@ -116,6 +124,23 @@ final class AdBlock {
         String h = clean(host);
         if (matchesSuffix(custom, h)) return true;
         return listsOn && (Arrays.binarySearch(hosts, hash(h)) >= 0 || matchesSuffix(builtin, h));
+    }
+
+    /** Mẫu đường dẫn quảng cáo hay gặp (chỉ dùng cho tài nguyên phụ, không dùng cho trang chính). */
+    private static final String[] PATH_PARTS = {
+            "/pagead/", "/adserver/", "/adsense/", "/adsbygoogle", "/ads/", "/advert/",
+            "/adverts/", "/banner-ads/", "/popunder", "/pop-under", "/popads", "/adframe",
+            "/ad-manager/", "/doubleclick/", "/adview/", "/adx/", "/prebid", "/gpt.js",
+            "/show_ads", "/ads.js", "/ads.min.js", "/adsbygoogle.js", "/quangcao/"
+    };
+
+    static boolean blockedPath(String path) {
+        if (path == null || path.length() < 4) return false;
+        String p = path.toLowerCase(Locale.ROOT);
+        for (String part : PATH_PARTS) {
+            if (p.contains(part)) return true;
+        }
+        return false;
     }
 
     /** Trả về true nếu thêm được. */

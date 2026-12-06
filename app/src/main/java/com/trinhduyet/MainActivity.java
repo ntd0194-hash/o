@@ -132,6 +132,7 @@ public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private AdBlock adBlock;
+    private String cosmeticJs = "";
     private History history;
     private volatile boolean adBlockOn;
     private boolean images;
@@ -168,6 +169,7 @@ public class MainActivity extends Activity {
         } catch (java.io.IOException ignored) {
             // thiếu file danh sách: vẫn dùng danh sách cơ bản
         }
+        cosmeticJs = readAsset("cosmetic.js");
         adBlockOn = prefs.getBoolean("adblock", true);
         images = prefs.getBoolean("images", true);
         javaScript = prefs.getBoolean("js", true);
@@ -188,12 +190,25 @@ public class MainActivity extends Activity {
         if (!old) handleIntent(getIntent());
     }
 
+    private String readAsset(String name) {
+        try (java.io.InputStream in = getAssets().open(name)) {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toString("UTF-8");
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     /** Yêu cầu mạng của service worker không đi qua WebViewClient nên phải chặn riêng. */
     private void blockServiceWorkers() {
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebResourceRequest req) {
-                return adBlock.isBlocked(req.getUrl().getHost(), adBlockOn) ? empty() : null;
+                if (adBlock.isBlocked(req.getUrl().getHost(), adBlockOn)) return empty();
+                return adBlockOn && AdBlock.blockedPath(req.getUrl().getPath()) ? empty() : null;
             }
         });
     }
@@ -963,6 +978,9 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             if (adBlock.isBlocked(req.getUrl().getHost(), adBlockOn)) return empty();
+            if (adBlockOn && !req.isForMainFrame() && AdBlock.blockedPath(req.getUrl().getPath())) {
+                return empty();
+            }
             // Ghi nhận link video (mp4, m3u8...) để đo độ dài, kể cả video nằm trong iframe
             if (!req.isForMainFrame() && "GET".equals(req.getMethod())) {
                 String ref = req.getRequestHeaders().get("Referer");
@@ -989,6 +1007,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             tab.url = url;
+            if (adBlockOn && !cosmeticJs.isEmpty()) view.evaluateJavascript(cosmeticJs, null);
             tab.sniffer.reset(); // trang mới: bỏ kết quả phát hiện video của trang cũ
             if (current() == tab) {
                 updateAddr(url);
@@ -1014,6 +1033,7 @@ public class MainActivity extends Activity {
             tab.title = title == null ? "" : title;
             if (current() == tab) updateAddr(url);
             view.evaluateJavascript(VIDEO_JS, null);
+            if (adBlockOn && !cosmeticJs.isEmpty()) view.evaluateJavascript(cosmeticJs, null);
             history.add(url, tab.title);
         }
 

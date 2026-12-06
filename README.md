@@ -1,4 +1,4 @@
-# Trình duyệt (nhẹ, giao diện tối, tối đa 2 tab) cho Android 7+ — bản 3.0
+# Trình Duyệt (nhẹ, giao diện tối, tối đa 2 tab) cho Android 7+ — bản 4.0
 
 Dùng WebView có sẵn của hệ thống, không thư viện ngoài.
 
@@ -13,6 +13,15 @@ Dùng WebView có sẵn của hệ thống, không thư viện ngoài.
 - Video toàn màn hình tự xoay ngang, giữ sáng màn hình.
 - Chế độ Máy tính / Điện thoại, xóa cache và cookie.
 - Có thể đặt làm trình duyệt mở link từ app khác.
+
+## Mới ở bản 4.0
+- Đổi tên app thành "Trình Duyệt", icon mới (quả địa cầu), phiên bản 4.0.
+- Ẩn phần tử quảng cáo kiểu uBlock (assets/cosmetic.js): ẩn banner, khung quảng cáo, catfish, widget
+  quảng cáo phổ biến (kể cả web Việt: quang-cao, ads_pc, pop-banner...), do chính trang phát cũng ẩn được.
+- Tự gỡ lớp phủ vô hình phủ kín màn hình (chạm đâu cũng bật popup), mở lại cuộn trang bị khóa.
+- Chặn tài nguyên phụ theo mẫu đường dẫn (/ads/, /pagead/, /popunder...), không chặn trang chính.
+- Thêm nhiều tên miền quảng cáo/popup/push vào bộ chặn cơ bản.
+- Các tính năng chặn này tắt/bật cùng mục "Chặn quảng cáo". Sửa danh sách ẩn trong assets/cosmetic.js (biến SEL).
 
 ## Mới ở bản 3.0
 - Menu "Chạm vào quảng cáo để chặn": chạm vào popup/video quảng cáo trong trang, chọn tên miền để chặn,
